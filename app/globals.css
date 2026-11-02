@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+:root {
+  --font-headline: "IM Fell English", "Caslon", "Hoefler Text", "Garamond", Georgia, serif;
+  --font-newspaper: "Newsreader", "Charter", "Baskerville", "Hoefler Text", "Iowan Old Style", "Times New Roman", Georgia, serif;
+  --font-press-mono: "Courier Prime", "American Typewriter", "Courier New", var(--font-geist-mono), monospace;
+}
+
+@theme inline {
+  --font-sans: var(--font-newspaper);
+  --font-mono: var(--font-press-mono);
+}
+
+body {
+  font-family: var(--font-newspaper);
+}
+
+.font-headline {
+  font-family: var(--font-headline);
+  font-weight: 400;
+  font-synthesis: none;
+}
+
+.font-editorial {
+  font-family: var(--font-headline);
+  font-weight: 400;
+  font-synthesis: none;
+}
+
+html {
+  scroll-behavior: smooth;
+}
