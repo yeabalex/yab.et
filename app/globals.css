@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root {
-  --font-headline: "IM Fell English", "Caslon", "Hoefler Text", "Garamond", Georgia, serif;
+  --font-headline: "Cormorant Garamond", "Garamond", "Hoefler Text", Georgia, serif;
   --font-newspaper: "Newsreader", "Charter", "Baskerville", "Hoefler Text", "Iowan Old Style", "Times New Roman", Georgia, serif;
   --font-press-mono: "Courier Prime", "American Typewriter", "Courier New", var(--font-geist-mono), monospace;
 }
@@ -17,16 +17,70 @@ body {
 
 .font-headline {
   font-family: var(--font-headline);
-  font-weight: 400;
-  font-synthesis: none;
 }
 
 .font-editorial {
   font-family: var(--font-headline);
-  font-weight: 400;
-  font-synthesis: none;
 }
 
 html {
   scroll-behavior: smooth;
+}
+
+/* ==================== ARCHIVAL PAPER & ARCHITECTURAL TEXTURE ==================== */
+.archival-light {
+  background-color: #efe9da;
+  background-image:
+    radial-gradient(circle at 18% 18%, rgba(196, 178, 144, 0.28) 0%, transparent 45%),
+    radial-gradient(circle at 85% 78%, rgba(182, 164, 130, 0.32) 0%, transparent 50%),
+    radial-gradient(rgba(18, 18, 17, 0.22) 1.25px, transparent 1.25px),
+    linear-gradient(to right, rgba(18, 18, 17, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(18, 18, 17, 0.07) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 28px 28px, 112px 112px, 112px 112px;
+  background-attachment: fixed;
+}
+
+.archival-noir {
+  background-color: #0b0b0a;
+  background-image:
+    radial-gradient(circle at 18% 18%, rgba(68, 62, 50, 0.24) 0%, transparent 45%),
+    radial-gradient(circle at 85% 78%, rgba(56, 52, 44, 0.24) 0%, transparent 50%),
+    radial-gradient(rgba(244, 241, 234, 0.18) 1.25px, transparent 1.25px),
+    linear-gradient(to right, rgba(244, 241, 234, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(244, 241, 234, 0.06) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 28px 28px, 112px 112px, 112px 112px;
+  background-attachment: fixed;
+}
+
+/* Tactile Newsprint Fiber Grain Overlay */
+.paper-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paperNoise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paperNoise)'/%3E%3C/svg%3E");
+}
+
+/* Initial Load Keyframes for Detail Pages */
+@keyframes fadeUpEditorial {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-editorial-in {
+  animation: fadeUpEditorial 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.delay-100 {
+  animation-delay: 90ms;
+}
+
+.delay-200 {
+  animation-delay: 180ms;
+}
+
+.delay-300 {
+  animation-delay: 270ms;
 }
