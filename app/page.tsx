@@ -1,13 +1,8 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { getProjectBySlug } from "./data/projects";
-import { EditorialBackground } from "./components/EditorialBackground";
-import {
-  SectionTransitionScreen,
-  type SectionId,
-} from "./components/SectionTransitionCurtain";
 
 type WorkItem = {
   id: string;
@@ -111,39 +106,18 @@ const EXPERIENCE = [
 
 export default function EditorialLookbookPage() {
   const [noir, setNoir] = useState<boolean>(false);
-  const [currentSection, setCurrentSection] = useState<SectionId>("front");
-  const [mobileNavOpen, setMobileNavOpen] = useState<boolean>(false);
-  const [navRequest, setNavRequest] = useState<{
-    id: SectionId;
-    seq: number;
-  } | null>(null);
   const [expandedWork, setExpandedWork] = useState<string>("01");
   const [activeSlideBySlug, setActiveSlideBySlug] = useState<
     Record<string, number>
   >({});
   const [eatTime, setEatTime] = useState<string>("12:00");
+  const [visibleSections, setVisibleSections] = useState<
+    Record<string, boolean>
+  >({
+    front: true,
+  });
 
-  useEffect(() => {
-    const hash = window.location.hash.replace("#", "") as SectionId;
-    if (
-      hash === "front" ||
-      hash === "works" ||
-      hash === "cv" ||
-      hash === "contact"
-    ) {
-      setCurrentSection(hash);
-      window.scrollTo({ top: 0, behavior: "instant" });
-    }
-  }, []);
-
-  const handleNavigate = (
-    e: React.MouseEvent<HTMLAnchorElement>,
-    targetId: SectionId
-  ) => {
-    e.preventDefault();
-    setMobileNavOpen(false);
-    setNavRequest({ id: targetId, seq: Date.now() });
-  };
+  const sectionRefs = useRef<Record<string, HTMLElement | null>>({});
 
   useEffect(() => {
     const updateClock = () => {
@@ -157,6 +131,31 @@ export default function EditorialLookbookPage() {
     updateClock();
     const id = setInterval(updateClock, 15000);
     return () => clearInterval(id);
+  }, []);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          const id = entry.target.getAttribute("data-section-id");
+          if (!id) return;
+          setVisibleSections((prev) => ({
+            ...prev,
+            [id]: entry.isIntersecting,
+          }));
+        });
+      },
+      {
+        rootMargin: "-18% 0px -18% 0px",
+        threshold: 0.08,
+      }
+    );
+
+    Object.values(sectionRefs.current).forEach((el) => {
+      if (el) observer.observe(el);
+    });
+
+    return () => observer.disconnect();
   }, []);
 
   const borderClass = noir ? "border-white/20" : "border-black/20";
@@ -175,17 +174,6 @@ export default function EditorialLookbookPage() {
           : "archival-light text-[#121211] selection:bg-[#121211] selection:text-[#f3efe6]"
       }`}
     >
-      {/* Subtle Hand-Drawn Ink Doodles Background */}
-      <EditorialBackground noir={noir} />
-
-      {/* Full-Screen Scroll & Nav-Driven Section Transition Screen */}
-      <SectionTransitionScreen
-        noir={noir}
-        currentSection={currentSection}
-        onSectionChange={setCurrentSection}
-        navRequest={navRequest}
-      />
-
       {/* Tactile Archival Paper Fiber Overlay */}
       <div
         aria-hidden="true"
@@ -197,11 +185,11 @@ export default function EditorialLookbookPage() {
       />
 
       {/* ==================== OUTER NEWSPAPER FRAME ==================== */}
-      <div className="relative z-10 max-w-[1440px] mx-auto border-x border-transparent sm:border-current/20">
+      <div className="max-w-[1440px] mx-auto border-x border-transparent sm:border-current/20">
         {/* ==================== TOP MASTHEAD BAR ==================== */}
         <header
-          className={`sticky top-0 z-40 backdrop-blur-md border-b-4 border-double ${borderClass} ${
-            noir ? "bg-[#0c0c0b]/95" : "bg-[#f2ede2]/95"
+          className={`sticky top-0 z-30 backdrop-blur-md border-b-4 border-double ${borderClass} ${
+            noir ? "bg-[#0c0c0b]/90" : "bg-[#f2ede2]/90"
           }`}
         >
           <div className="grid grid-cols-2 md:grid-cols-12 items-center text-[11px] font-mono uppercase tracking-[0.14em]">
@@ -210,7 +198,6 @@ export default function EditorialLookbookPage() {
             >
               <a
                 href="#front"
-                onClick={(e) => handleNavigate(e, "front")}
                 className="font-headline text-sm font-bold tracking-[0.18em] hover:opacity-75 transition-opacity"
               >
                 THE YAB.ET
@@ -227,36 +214,18 @@ export default function EditorialLookbookPage() {
             <nav
               className={`hidden md:flex md:col-span-3 px-5 py-3.5 border-r ${borderClass} items-center justify-around`}
             >
-              <a
-                href="#works"
-                onClick={(e) => handleNavigate(e, "works")}
-                className={`hover:underline underline-offset-4 ${
-                  currentSection === "works" ? "underline font-semibold" : ""
-                }`}
-              >
-                Works
+              <a href="#works" className="hover:underline underline-offset-4">
+                Index
               </a>
-              <a
-                href="#cv"
-                onClick={(e) => handleNavigate(e, "cv")}
-                className={`hover:underline underline-offset-4 ${
-                  currentSection === "cv" ? "underline font-semibold" : ""
-                }`}
-              >
-                CV
+              <a href="#cv" className="hover:underline underline-offset-4">
+                Vitae
               </a>
-              <a
-                href="#contact"
-                onClick={(e) => handleNavigate(e, "contact")}
-                className={`hover:underline underline-offset-4 ${
-                  currentSection === "contact" ? "underline font-semibold" : ""
-                }`}
-              >
+              <a href="#contact" className="hover:underline underline-offset-4">
                 Contact
               </a>
             </nav>
 
-            <div className="col-span-1 md:col-span-2 px-5 py-2.5 flex items-center justify-end gap-2.5">
+            <div className="col-span-1 md:col-span-2 px-5 py-2.5 flex items-center justify-end">
               <button
                 onClick={() => setNoir((prev) => !prev)}
                 aria-label="Toggle theme"
@@ -300,149 +269,42 @@ export default function EditorialLookbookPage() {
                   </svg>
                 )}
               </button>
-
-              {/* Mobile Full-Screen Menu Toggle Button */}
-              <button
-                onClick={() => setMobileNavOpen((prev) => !prev)}
-                aria-label={mobileNavOpen ? "Close menu" : "Open menu"}
-                aria-expanded={mobileNavOpen}
-                className={`md:hidden px-3 py-2 border ${borderClass} flex items-center gap-2 cursor-pointer transition-colors hover:opacity-75`}
-              >
-                <span>{mobileNavOpen ? "Close" : "Menu"}</span>
-                {mobileNavOpen ? (
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M18 6 6 18" />
-                    <path d="m6 6 12 12" />
-                  </svg>
-                ) : (
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <line x1="3" x2="21" y1="6" y2="6" />
-                    <line x1="3" x2="21" y1="12" y2="12" />
-                    <line x1="3" x2="21" y1="18" y2="18" />
-                  </svg>
-                )}
-              </button>
             </div>
           </div>
         </header>
 
-        {/* ==================== MOBILE FULL-SCREEN NAVIGATION MENU ==================== */}
-        <div
-          className={`fixed inset-x-0 top-[53px] bottom-0 z-30 md:hidden flex flex-col justify-between p-6 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-            noir
-              ? "bg-[#121211] text-[#f4f1ea]"
-              : "bg-[#fbfaf6] text-[#121211]"
-          } ${
-            mobileNavOpen
-              ? "translate-y-0 pointer-events-auto"
-              : "-translate-y-full pointer-events-none"
-          }`}
-        >
-          <div
-            className={`pb-3 border-b ${borderClass} flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.2em] ${subtleText}`}
-          >
-            <span>Navigation Index</span>
-            <span>Select Section</span>
-          </div>
-
-          <nav className="flex flex-col divide-y divide-current/15 my-auto">
-            {(
-              [
-                { id: "front", num: "00", label: "Home" },
-                { id: "works", num: "01", label: "Selected Works" },
-                { id: "cv", num: "02", label: "Experience & CV" },
-                { id: "contact", num: "03", label: "Contact" },
-              ] as const
-            ).map((item) => {
-              const isActive = currentSection === item.id;
-              return (
-                <a
-                  key={item.id}
-                  href={`#${item.id}`}
-                  onClick={(e) => handleNavigate(e, item.id)}
-                  className="py-6 flex items-baseline justify-between group"
-                >
-                  <div className="flex items-baseline gap-4">
-                    <span
-                      className={`font-mono text-xs tracking-[0.2em] ${subtleText}`}
-                    >
-                      {item.num}
-                    </span>
-                    <span
-                      className={`font-headline text-3xl sm:text-4xl tracking-tight transition-transform duration-300 group-hover:translate-x-1 ${
-                        isActive ? "italic underline underline-offset-8" : ""
-                      }`}
-                    >
-                      {item.label}
-                    </span>
-                  </div>
-                  <span
-                    className={`font-mono text-[11px] uppercase tracking-[0.18em] ${
-                      isActive ? "" : subtleText
-                    }`}
-                  >
-                    {isActive ? "Current" : "Open ↗"}
-                  </span>
-                </a>
-              );
-            })}
-          </nav>
-
-          <div
-            className={`pt-4 border-t ${borderClass} flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em] ${mutedText}`}
-          >
-            <span>ADDIS ABABA, ET</span>
-            <span>{eatTime} EAT</span>
-          </div>
-        </div>
-
         {/* ==================== SPREAD 01: FRONT PAGE ==================== */}
         <section
           id="front"
-          className={`${
-            currentSection === "front" ? "flex" : "hidden"
-          } scroll-mt-[53px] min-h-[calc(100vh-53px)] p-6 sm:p-12 lg:p-16 border-b ${borderClass} flex-col justify-between`}
+          data-section-id="front"
+          ref={(el) => {
+            sectionRefs.current.front = el;
+          }}
+          className={`spread-reveal ${
+            visibleSections.front ? "is-visible" : ""
+          } min-h-[calc(100vh-53px)] p-6 sm:p-12 lg:p-16 border-b ${borderClass} flex flex-col justify-between`}
         >
-          <div
-            className={`pb-3 border-b ${borderClass} flex items-center font-mono text-[11px] uppercase tracking-[0.18em]`}
-          >
-            <span className={mutedText}>
-              FULL-STACK SOFTWARE ENGINEER · AWS CLOUD · AI/ML
-            </span>
+          <div className="spread-child-1">
+            <div className="pb-3 flex items-center font-mono text-[11px] uppercase tracking-[0.18em]">
+              <span className={mutedText}>
+                FULL-STACK SOFTWARE ENGINEER · AWS CLOUD · AI/ML
+              </span>
+            </div>
+            <div className={`ink-rule-draw border-b ${borderClass}`} />
           </div>
 
-          <div className="my-10 sm:my-14">
+          <div className="spread-child-2 my-14 sm:my-20">
             <h1 className="font-headline text-5xl sm:text-7xl xl:text-[6.25rem] tracking-tight leading-[0.94]">
               YEABSIRA A.
               <span className="block italic font-normal text-4xl sm:text-6xl xl:text-[4.75rem] mt-2 tracking-normal">
-                Software Engineer.
+                Systems &amp; Intelligence.
               </span>
             </h1>
           </div>
 
           {/* Broadsheet Two-Column Lead Copy + Table of Contents */}
           <div
-            className={`pt-8 border-t-2 border-double ${borderClass} grid grid-cols-1 md:grid-cols-12 gap-8 items-center`}
+            className={`spread-child-3 pt-8 border-t-2 border-double ${borderClass} grid grid-cols-1 md:grid-cols-12 gap-8 items-center`}
           >
             <div className="md:col-span-8 max-w-2xl">
               <p className="text-base sm:text-[18px] leading-[1.65] text-justify">
@@ -460,31 +322,19 @@ export default function EditorialLookbookPage() {
             >
               <ul className="space-y-1.5 font-mono text-xs">
                 <li className="flex justify-between">
-                  <a
-                    href="#works"
-                    onClick={(e) => handleNavigate(e, "works")}
-                    className="hover:underline"
-                  >
+                  <a href="#works" className="hover:underline">
                     I. Selected Works
                   </a>
                   <span className={subtleText}>P. 01</span>
                 </li>
                 <li className="flex justify-between">
-                  <a
-                    href="#cv"
-                    onClick={(e) => handleNavigate(e, "cv")}
-                    className="hover:underline"
-                  >
+                  <a href="#cv" className="hover:underline">
                     II. Experience &amp; CV
                   </a>
                   <span className={subtleText}>P. 02</span>
                 </li>
                 <li className="flex justify-between">
-                  <a
-                    href="#contact"
-                    onClick={(e) => handleNavigate(e, "contact")}
-                    className="hover:underline"
-                  >
+                  <a href="#contact" className="hover:underline">
                     III. Contact
                   </a>
                   <span className={subtleText}>P. 03</span>
@@ -497,26 +347,33 @@ export default function EditorialLookbookPage() {
         {/* ==================== SPREAD 02: SELECTED WORKS ==================== */}
         <section
           id="works"
-          className={`${
-            currentSection === "works" ? "flex" : "hidden"
-          } scroll-mt-[53px] min-h-[calc(100vh-53px)] border-b ${borderClass} flex-col justify-between`}
+          data-section-id="works"
+          ref={(el) => {
+            sectionRefs.current.works = el;
+          }}
+          className={`spread-reveal ${
+            visibleSections.works ? "is-visible" : ""
+          } min-h-[calc(100vh-53px)] border-b ${borderClass} flex flex-col justify-between`}
         >
-          <div
-            className={`px-6 sm:px-12 py-7 border-b-2 border-double ${borderClass} flex items-baseline justify-between`}
-          >
-            <div className="flex items-baseline gap-4">
-              <span className="font-mono text-xs uppercase tracking-[0.18em] opacity-60">
-                SECTION I
-              </span>
-              <h2 className="font-headline text-3xl sm:text-4xl font-bold tracking-tight">
-                Selected <span className="italic font-normal">Works</span>
-              </h2>
+          <div className="spread-child-1">
+            <div className="px-6 sm:px-12 py-7 flex items-baseline justify-between">
+              <div className="flex items-baseline gap-4">
+                <span className="font-mono text-xs uppercase tracking-[0.18em] opacity-60">
+                  SECTION I
+                </span>
+                <h2 className="font-headline text-3xl sm:text-4xl font-bold tracking-tight">
+                  Selected <span className="italic font-normal">Works</span>
+                </h2>
+              </div>
+              <span className={`font-mono text-xs ${mutedText}`}>01 — 04</span>
             </div>
-            <span className={`font-mono text-xs ${mutedText}`}>01 — 04</span>
+            <div
+              className={`ink-rule-draw border-b-2 border-double ${borderClass}`}
+            />
           </div>
 
           <div className={`divide-y ${borderClass} my-auto`}>
-            {WORKS.map((work) => {
+            {WORKS.map((work, idx) => {
               const isOpen = expandedWork === work.id;
               const detailData = getProjectBySlug(work.slug);
               const screenshots = detailData?.screenshots ?? [];
@@ -524,7 +381,11 @@ export default function EditorialLookbookPage() {
               const activeSlide = activeSlideBySlug[work.slug] ?? 0;
 
               return (
-                <div key={work.id} className="transition-colors">
+                <div
+                  key={work.id}
+                  className="stagger-item transition-colors"
+                  style={{ transitionDelay: `${idx * 110 + 180}ms` }}
+                >
                   <button
                     onClick={() => setExpandedWork(isOpen ? "" : work.id)}
                     className={`w-full px-6 sm:px-12 py-6 text-left grid grid-cols-1 md:grid-cols-12 gap-4 items-baseline cursor-pointer transition-colors ${
@@ -664,7 +525,7 @@ export default function EditorialLookbookPage() {
                                           selected
                                             ? noir
                                               ? "bg-[#f4f1ea] text-[#0c0c0b] font-bold"
-                                              : "bg-[#121211] text-[#f3efe6] font-bold"
+                                            : "bg-[#121211] text-[#f3efe6] font-bold"
                                             : "opacity-65 hover:opacity-100"
                                         }`}
                                       >
@@ -689,19 +550,23 @@ export default function EditorialLookbookPage() {
         {/* ==================== SPREAD 03: EXPERIENCE & EDUCATION ==================== */}
         <section
           id="cv"
-          className={`${
-            currentSection === "cv" ? "grid" : "hidden"
-          } scroll-mt-[53px] min-h-[calc(100vh-53px)] border-b ${borderClass} grid-cols-1 lg:grid-cols-12`}
+          data-section-id="cv"
+          ref={(el) => {
+            sectionRefs.current.cv = el;
+          }}
+          className={`spread-reveal ${
+            visibleSections.cv ? "is-visible" : ""
+          } min-h-[calc(100vh-53px)] border-b ${borderClass} grid grid-cols-1 lg:grid-cols-12`}
         >
           <div
-            className={`lg:col-span-4 p-6 sm:p-12 border-b lg:border-b-0 lg:border-r ${borderClass} flex flex-col justify-between`}
+            className={`spread-child-1 lg:col-span-4 p-6 sm:p-12 border-b lg:border-b-0 lg:border-r ${borderClass} flex flex-col justify-between`}
           >
             <div>
               <span className="font-mono text-xs uppercase tracking-[0.18em] opacity-60 block">
                 SECTION II
               </span>
               <h2 className="font-headline text-3xl sm:text-4xl font-bold tracking-tight mt-2">
-                Experience &amp; <span className="italic font-normal">CV</span>
+                Curriculum <span className="italic font-normal">Vitae</span>
               </h2>
             </div>
 
@@ -755,10 +620,11 @@ export default function EditorialLookbookPage() {
           <div
             className={`lg:col-span-8 divide-y ${borderClass} flex flex-col justify-center`}
           >
-            {EXPERIENCE.map((item) => (
+            {EXPERIENCE.map((item, idx) => (
               <div
                 key={item.period}
-                className="p-6 sm:p-10 grid grid-cols-1 sm:grid-cols-12 gap-4 items-baseline"
+                className="stagger-item p-6 sm:p-10 grid grid-cols-1 sm:grid-cols-12 gap-4 items-baseline"
+                style={{ transitionDelay: `${idx * 130 + 180}ms` }}
               >
                 <div
                   className={`sm:col-span-4 font-mono text-xs uppercase tracking-wider ${mutedText}`}
@@ -786,17 +652,22 @@ export default function EditorialLookbookPage() {
         {/* ==================== COLOPHON / FOOTER ==================== */}
         <footer
           id="contact"
-          className={`${
-            currentSection === "contact" ? "flex" : "hidden"
-          } scroll-mt-[53px] min-h-[calc(100vh-53px)] p-6 sm:p-12 lg:p-16 flex-col justify-center`}
+          data-section-id="contact"
+          ref={(el) => {
+            sectionRefs.current.contact = el;
+          }}
+          className={`spread-reveal ${
+            visibleSections.contact ? "is-visible" : ""
+          } min-h-[calc(100vh-53px)] p-6 sm:p-12 lg:p-16 flex flex-col justify-center`}
         >
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
+          <div className="spread-child-2 grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
             <div className="lg:col-span-8">
               <span className="font-mono text-xs uppercase tracking-[0.18em] opacity-60 block mb-3">
-                SECTION III
+                III / COLOPHON
               </span>
               <h2 className="font-headline text-4xl sm:text-6xl font-bold tracking-tight leading-none">
-                Contact<span className="italic font-normal">.</span>
+                Direct{" "}
+                <span className="italic font-normal">Correspondence.</span>
               </h2>
               <div className="mt-6">
                 <a

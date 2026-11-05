@@ -3,7 +3,6 @@
 import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { PROJECTS, type ProjectData } from "../../data/projects";
-import { EditorialBackground } from "../../components/EditorialBackground";
 
 export default function ProjectDetailClient({
   project,
@@ -64,9 +63,6 @@ export default function ProjectDetailClient({
           : "archival-light text-[#121211] selection:bg-[#121211] selection:text-[#f3efe6]"
       }`}
     >
-      {/* Architectural & Geometric Background Shapes */}
-      <EditorialBackground noir={noir} />
-
       {/* Tactile Archival Paper Fiber Overlay */}
       <div
         aria-hidden="true"
@@ -75,7 +71,7 @@ export default function ProjectDetailClient({
         }`}
       />
 
-      <div className="relative z-10 max-w-4xl w-full mx-auto px-6 sm:px-12 py-8 sm:py-12 flex-1 flex flex-col justify-between">
+      <div className="max-w-4xl w-full mx-auto px-6 sm:px-12 py-8 sm:py-12 flex-1 flex flex-col justify-between">
         {/* Top Bar */}
         <header
           className={`pb-6 border-b-2 border-double ${borderClass} flex items-center justify-between font-mono text-xs uppercase tracking-[0.16em]`}
