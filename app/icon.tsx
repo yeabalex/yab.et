@@ -16,15 +16,15 @@ export default function Icon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          backgroundColor: "#121211",
-          color: "#f3efe6",
+          backgroundColor: "#0B0A09",
+          color: "#F2ECE1",
           fontFamily: "Georgia, serif",
-          fontSize: "40px",
-          fontWeight: 700,
-          border: "3px solid #f3efe6",
+          fontStyle: "italic",
+          fontSize: "38px",
+          fontWeight: 400,
         }}
       >
-        Y.
+        y.
       </div>
     ),
     {
@@ -32,4 +32,3 @@ export default function Icon() {
     }
   );
 }
-

@@ -1,24 +1,45 @@
 import type { Metadata, Viewport } from "next";
-import localFont from "next/font/local";
+import {
+  Syne,
+  Instrument_Serif,
+  Space_Mono,
+  Plus_Jakarta_Sans,
+} from "next/font/google";
 import "./globals.css";
 
-const geistSans = localFont({
-  src: "./fonts/geist-latin.woff2",
-  variable: "--font-geist-sans",
+const fontDisplay = Syne({
+  subsets: ["latin"],
+  weight: ["700", "800"],
+  variable: "--font-display",
+  display: "swap",
 });
 
-const geistMono = localFont({
-  src: "./fonts/geist-mono-latin.woff2",
-  variable: "--font-geist-mono",
+const fontSerif = Instrument_Serif({
+  subsets: ["latin"],
+  weight: ["400"],
+  style: ["normal", "italic"],
+  variable: "--font-serif",
+  display: "swap",
+});
+
+const fontMono = Space_Mono({
+  subsets: ["latin"],
+  weight: ["400"],
+  variable: "--font-mono",
+  display: "swap",
+});
+
+const fontSans = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["300", "400", "500"],
+  variable: "--font-sans",
+  display: "swap",
 });
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f3efe6" },
-    { media: "(prefers-color-scheme: dark)", color: "#0c0c0b" },
-  ],
+  themeColor: "#0B0A09",
 };
 
 export const metadata: Metadata = {
@@ -27,7 +48,7 @@ export const metadata: Metadata = {
   title: {
     default:
       "Yeabsira A. (Yabsera) — Full-Stack, Cloud & AI/ML Software Engineer | yab.et",
-    template: "%s | yab.et",
+    template: "%s — yab.et",
   },
   description:
     "Yeabsira A. (Yabsera) — Full-Stack Software Engineer (yab.et) specializing in scalable web and mobile architectures (Next.js, NestJS, FastAPI, React Native), AWS cloud infrastructure, and production AI/ML & RAG systems.",
@@ -39,7 +60,6 @@ export const metadata: Metadata = {
     "Yeabsira Assefa",
     "Yabsera",
     "yeabalex",
-    "THE YAB.ET",
     "Software Engineer Ethiopia",
     "Full-Stack Software Engineer",
     "AWS Cloud Engineer",
@@ -61,7 +81,7 @@ export const metadata: Metadata = {
     canonical: "https://yab.et",
     languages: {
       "en-US": "https://yab.et",
-      "en": "https://yab.et",
+      en: "https://yab.et",
       "x-default": "https://yab.et",
     },
   },
@@ -69,7 +89,7 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     url: "https://yab.et",
-    siteName: "THE YAB.ET",
+    siteName: "YAB.ET",
     title:
       "Yeabsira A. (Yabsera) — Full-Stack, Cloud & AI/ML Software Engineer",
     description:
@@ -79,7 +99,7 @@ export const metadata: Metadata = {
         url: "/opengraph-image",
         width: 1200,
         height: 630,
-        alt: "THE YAB.ET — Yeabsira A. | Systems & Intelligence",
+        alt: "YAB.ET — Yeabsira A. | Full-Stack, AWS Cloud & AI/ML Engineer",
       },
     ],
   },
@@ -112,9 +132,9 @@ const jsonLd = {
       "@type": "WebSite",
       "@id": "https://yab.et/#website",
       url: "https://yab.et",
-      name: "THE YAB.ET — Yeabsira A.",
+      name: "YAB.ET — Yeabsira A.",
       description:
-        "Monograph and engineering portfolio of Yeabsira A. (Yabsera), Full-Stack Software Engineer, AWS Cloud & AI/ML Engineer.",
+        "Engineering portfolio of Yeabsira A. (Yabsera), Full-Stack Software Engineer, AWS Cloud & AI/ML Engineer.",
       inLanguage: "en-US",
     },
     {
@@ -131,7 +151,7 @@ const jsonLd = {
       name: "Yeabsira A.",
       alternateName: ["Yabsera", "yeabalex"],
       url: "https://yab.et",
-      email: "mailto:yeabalex12@gmail.com",
+      email: "mailto:yeabalex18@gmail.com",
       jobTitle: "Full-Stack Software Engineer — AWS Cloud & AI/ML",
       address: {
         "@type": "PostalAddress",
@@ -140,7 +160,7 @@ const jsonLd = {
       },
       alumniOf: {
         "@type": "CollegeOrUniversity",
-        name: "Addis Ababa Science and Technology University",
+        name: "HiLCoE School of Computer Science & Technology",
       },
       knowsAbout: [
         "Full-Stack Software Engineering",
@@ -163,7 +183,7 @@ const jsonLd = {
       ],
       sameAs: [
         "https://github.com/yeabalex",
-        "https://linkedin.com/in/yeabsira-a",
+        "https://www.linkedin.com/in/yeabsiralex/",
         "https://x.com/yeab_a",
         "https://t.me/iamyeabsira",
       ],
@@ -179,25 +199,17 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${fontDisplay.variable} ${fontSerif.variable} ${fontMono.variable} ${fontSans.variable} dark`}
     >
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin="anonymous"
-        />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap"
-          rel="stylesheet"
-        />
+      <body className="min-h-screen bg-[#0B0A09] text-[#F2ECE1] font-sans antialiased selection:bg-[#F2ECE1] selection:text-[#0B0A09] relative overflow-x-hidden">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-      </head>
-      <body className="min-h-full bg-[#f3efe6] text-[#121211] overflow-x-hidden">
+        <div
+          aria-hidden="true"
+          className="film-grain pointer-events-none fixed inset-0 z-50 opacity-[0.04]"
+        />
         {children}
       </body>
     </html>

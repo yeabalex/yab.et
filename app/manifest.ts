@@ -2,14 +2,14 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "THE YAB.ET — Yeabsira A.",
+    name: "YAB.ET — Yeabsira A.",
     short_name: "YAB.ET",
     description:
       "Yeabsira A. (Yabsera) — Full-Stack Software Engineer specializing in scalable web & mobile architectures, AWS cloud infrastructure, and production AI/ML systems.",
     start_url: "/",
     display: "standalone",
-    background_color: "#f3efe6",
-    theme_color: "#121211",
+    background_color: "#0B0A09",
+    theme_color: "#0B0A09",
     icons: [
       {
         src: "/icon",
@@ -19,4 +19,3 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
   };
 }
-

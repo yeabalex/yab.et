@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 export const alt =
-  "THE YAB.ET — Yeabsira A. | Full-Stack Software Engineer, AWS Cloud & AI/ML";
+  "YAB.ET — Yeabsira A. | Full-Stack, AWS Cloud & AI/ML Software Engineer";
 export const size = {
   width: 1200,
   height: 630,
@@ -18,30 +18,28 @@ export default function OpenGraphImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          backgroundColor: "#f3efe6",
-          color: "#121211",
-          padding: "56px 64px",
-          fontFamily: "Georgia, serif",
-          border: "16px solid #121211",
+          backgroundColor: "#0B0A09",
+          color: "#F2ECE1",
+          padding: "64px 72px",
+          fontFamily: "sans-serif",
         }}
       >
-        {/* Top Masthead */}
+        {/* Top Meta */}
         <div
           style={{
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
-            borderBottom: "3px solid #121211",
-            paddingBottom: "20px",
-            fontSize: "20px",
-            letterSpacing: "0.22em",
+            fontSize: "18px",
+            letterSpacing: "0.2em",
             textTransform: "uppercase",
             fontFamily: "monospace",
+            color: "rgba(242, 236, 225, 0.45)",
           }}
         >
-          <span style={{ fontWeight: 700 }}>THE YAB.ET</span>
-          <span style={{ color: "#57534e" }}>ADDIS ABABA, ET</span>
-          <span style={{ color: "#57534e" }}>MONOGRAPH EDITION</span>
+          <span style={{ color: "#F2ECE1" }}>YAB.ET</span>
+          <span>ADDIS ABABA, ET</span>
+          <span style={{ color: "#D97742" }}>SYSTEMS &amp; AI/ML</span>
         </div>
 
         {/* Center Headline */}
@@ -55,35 +53,36 @@ export default function OpenGraphImage() {
           <div
             style={{
               fontSize: "18px",
-              letterSpacing: "0.24em",
+              letterSpacing: "0.18em",
               textTransform: "uppercase",
-              color: "#57534e",
+              color: "rgba(242, 236, 225, 0.45)",
               fontFamily: "monospace",
               marginBottom: "8px",
             }}
           >
-            FULL-STACK SOFTWARE ENGINEER · AWS CLOUD · AI/ML
+            YEABSIRA A. · SOFTWARE ENGINEER
           </div>
           <div
             style={{
-              fontSize: "96px",
-              fontWeight: 700,
-              lineHeight: 0.95,
-              letterSpacing: "-0.02em",
+              fontSize: "92px",
+              fontWeight: 800,
+              lineHeight: 0.94,
+              letterSpacing: "-0.04em",
             }}
           >
-            YEABSIRA A.
+            SHIPPING SCALABLE
           </div>
           <div
             style={{
-              fontSize: "68px",
+              fontSize: "88px",
+              fontFamily: "Georgia, serif",
               fontStyle: "italic",
               fontWeight: 400,
-              lineHeight: 1.05,
-              color: "#292524",
+              lineHeight: 1.0,
+              color: "#D97742",
             }}
           >
-            Systems &amp; Intelligence.
+            systems &amp; production ai.
           </div>
         </div>
 
@@ -93,15 +92,15 @@ export default function OpenGraphImage() {
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
-            borderTop: "2px solid #121211",
-            paddingTop: "20px",
-            fontSize: "20px",
-            color: "#44403c",
+            borderTop: "1px solid rgba(242, 236, 225, 0.15)",
+            paddingTop: "24px",
+            fontSize: "18px",
+            color: "rgba(242, 236, 225, 0.55)",
             fontFamily: "monospace",
           }}
         >
-          <span>Next.js · NestJS · FastAPI · AWS · RAG &amp; LLM Systems</span>
-          <span style={{ fontWeight: 700, color: "#121211" }}>yab.et ↗</span>
+          <span>Next.js · NestJS · FastAPI · AWS · Terraform · RAG</span>
+          <span style={{ color: "#F2ECE1" }}>yab.et ↗</span>
         </div>
       </div>
     ),
@@ -110,4 +109,3 @@ export default function OpenGraphImage() {
     }
   );
 }
-

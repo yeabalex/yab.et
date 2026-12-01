@@ -1,27 +1,26 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
+import NavOverlay from "../../components/NavOverlay";
+import Footer from "../../components/Footer";
 import { PROJECTS, type ProjectData } from "../../data/projects";
+
+function cleanCaption(caption: string): string {
+  return caption.replace(/^\d+\s*—\s*/, "");
+}
 
 export default function ProjectDetailClient({
   project,
 }: {
   project: ProjectData;
 }) {
-  const [noir, setNoir] = useState<boolean>(false);
   const [activePlate, setActivePlate] = useState<number>(0);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const touchStartX = useRef<number | null>(null);
 
   const screenshots = project.screenshots ?? [];
   const isMobile = project.screenshotLayout === "mobile";
-
-  const borderClass = noir ? "border-white/20" : "border-black/20";
-  const mutedText = noir ? "text-zinc-400" : "text-stone-600";
-  const subtleText = noir ? "text-zinc-500" : "text-stone-500";
-  const inkHover = noir
-    ? "hover:bg-[#f4f1ea] hover:text-[#0c0c0b]"
-    : "hover:bg-[#121211] hover:text-[#f3efe6]";
 
   const currentIdx = PROJECTS.findIndex((p) => p.slug === project.slug);
   const prevProject =
@@ -46,373 +45,322 @@ export default function ProjectDetailClient({
 
   useEffect(() => {
     if (lightboxIndex === null) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") setLightboxIndex(null);
       if (e.key === "ArrowLeft") handlePrevLightbox();
       if (e.key === "ArrowRight") handleNextLightbox();
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
   }, [lightboxIndex, handlePrevLightbox, handleNextLightbox]);
 
   return (
-    <div
-      className={`min-h-screen w-full transition-colors duration-500 flex flex-col justify-between relative ${
-        noir
-          ? "archival-noir text-[#f4f1ea] selection:bg-[#f4f1ea] selection:text-[#0c0c0b]"
-          : "archival-light text-[#121211] selection:bg-[#121211] selection:text-[#f3efe6]"
-      }`}
-    >
-      {/* Tactile Archival Paper Fiber Overlay */}
-      <div
-        aria-hidden="true"
-        className={`paper-grain fixed inset-0 pointer-events-none z-40 ${
-          noir ? "opacity-[0.045] mix-blend-screen" : "opacity-[0.055] mix-blend-multiply"
-        }`}
-      />
+    <div className="min-h-screen bg-[#0B0A09] text-[#F2ECE1] flex flex-col justify-between">
+      <NavOverlay activeSection="work" />
 
-      <div className="max-w-4xl w-full mx-auto px-6 sm:px-12 py-8 sm:py-12 flex-1 flex flex-col justify-between">
-        {/* Top Bar */}
-        <header
-          className={`pb-6 border-b-2 border-double ${borderClass} flex items-center justify-between font-mono text-xs uppercase tracking-[0.16em]`}
-        >
-          <Link
-            href="/#works"
-            className="hover:underline underline-offset-4 flex items-center gap-2 font-bold transition-transform hover:-translate-x-0.5"
-          >
-            <span>←</span>
-            <span>THE YAB.ET</span>
-          </Link>
+      <main className="px-5 sm:px-12 pt-24 sm:pt-36 pb-16 sm:pb-20 max-w-5xl w-full mx-auto flex-1 space-y-12 sm:space-y-20">
+        {/* Top Metadata & Back Link */}
+        <div className="animate-fade-up space-y-5 sm:space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-4 font-mono text-xs uppercase tracking-[0.16em]">
+            <Link
+              href="/#work"
+              className="py-1 text-[#F2ECE1]/60 hover:text-[#D97742] transition-colors flex items-center gap-2"
+            >
+              <span>←</span>
+              <span>all systems</span>
+            </Link>
 
-          <button
-            onClick={() => setNoir((prev) => !prev)}
-            aria-label="Toggle theme"
-            className={`p-2 border ${borderClass} cursor-pointer transition-colors duration-200 ${inkHover}`}
-          >
-            {noir ? (
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="15"
-                height="15"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
+            {project.liveUrl && (
+              <a
+                href={project.liveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="py-1 font-serif italic text-base sm:text-lg lowercase tracking-normal text-[#F2ECE1]/85 hover:text-[#D97742] transition-colors"
               >
-                <circle cx="12" cy="12" r="4" />
-                <path d="M12 2v2" />
-                <path d="M12 20v2" />
-                <path d="m4.93 4.93 1.41 1.41" />
-                <path d="m17.66 17.66 1.41 1.41" />
-                <path d="M2 12h2" />
-                <path d="M20 12h2" />
-                <path d="m6.34 17.66-1.41 1.41" />
-                <path d="m19.07 4.93-1.41 1.41" />
-              </svg>
-            ) : (
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="15"
-                height="15"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
-              </svg>
+                live deployment ↗
+              </a>
             )}
-          </button>
-        </header>
-
-        {/* Main Content: Project Title + Brief Architecture Description + Interactive Plates */}
-        <main className="my-14 sm:my-20 space-y-8">
-          <div className="reveal-1 space-y-4">
-            <div className="flex items-center gap-3 font-mono text-xs uppercase tracking-[0.16em]">
-              <span className={subtleText}>N° {project.number}</span>
-              {project.clientWork && (
-                <span className={`px-2 py-0.5 text-[10px] border ${borderClass}`}>
-                  Client
-                </span>
-              )}
-              {project.liveUrl && (
-                <a
-                  href={project.liveUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`ml-auto px-3 py-1 border ${borderClass} transition-colors duration-200 ${inkHover}`}
-                >
-                  Live Project ↗
-                </a>
-              )}
-            </div>
-
-            <h1 className="font-headline text-4xl sm:text-6xl font-bold tracking-tight leading-tight">
-              {project.title}
-            </h1>
           </div>
 
-          <div className={`reveal-2 pt-8 border-t ${borderClass} space-y-4`}>
-            <h2
-              className={`font-mono text-xs uppercase tracking-[0.18em] ${subtleText}`}
-            >
-              Architecture &amp; System Design
-            </h2>
-            <p
-              className={`text-lg sm:text-xl leading-relaxed ${mutedText} max-w-3xl`}
-            >
-              {project.architecture}
-            </p>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 font-mono text-[11px] sm:text-xs uppercase tracking-widest text-[#F2ECE1]/40 pt-2 sm:pt-4">
+            <span className="text-[#D97742]">N° {project.number}</span>
+            <span>{project.role}</span>
+            <span>{project.year}</span>
+            {project.clientWork && (
+              <span className="text-[#F2ECE1]/70">client work</span>
+            )}
           </div>
 
-          <div className="reveal-2 flex flex-wrap gap-2 pt-2">
+          <h1 className="font-display font-extrabold text-[clamp(1.75rem,7.8vw,4.5rem)] tracking-tight leading-[0.98] text-[#F2ECE1] break-words">
+            {project.title}
+          </h1>
+        </div>
+
+        {/* Architecture & Stack — Bare Editorial Space */}
+        <div className="animate-fade-up delay-100 pt-6 sm:pt-8 border-t border-[#F2ECE1]/10 space-y-5 sm:space-y-6">
+          <span className="font-mono text-xs uppercase tracking-widest text-[#F2ECE1]/35 block">
+            architecture &amp; system design
+          </span>
+
+          <p className="text-base sm:text-xl font-light leading-relaxed text-[#F2ECE1]/75 max-w-3xl">
+            {project.architecture}
+          </p>
+
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1 sm:pt-2 font-mono text-[11px] sm:text-xs uppercase tracking-wider text-[#F2ECE1]/75">
             {project.stack.map((tech) => (
-              <span
-                key={tech}
-                className={`px-2.5 py-1 text-xs font-mono border ${borderClass}`}
-              >
-                {tech}
-              </span>
+              <span key={tech}>{tech}</span>
             ))}
           </div>
+        </div>
 
-          {/* Interactive Screenshot Plates */}
-          {screenshots.length > 0 && (
-            <div className={`reveal-3 pt-10 border-t ${borderClass} space-y-6`}>
-              {isMobile ? (
-                /* Mobile Portrait Showcase Grid with Lightbox Zoom */
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between font-mono text-xs uppercase tracking-[0.16em]">
-                    <span className={subtleText}>
-                      INTERFACE PLATES (01 — 0{screenshots.length})
+        {/* Unframed Interface Plates */}
+        {screenshots.length > 0 && (
+          <div className="animate-fade-up delay-200 pt-8 sm:pt-10 border-t border-[#F2ECE1]/10 space-y-5 sm:space-y-6">
+            {isMobile ? (
+              <div className="space-y-5 sm:space-y-6">
+                <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] sm:text-xs uppercase tracking-widest text-[#F2ECE1]/40">
+                  <span>interface plates (01 — 0{screenshots.length})</span>
+                  <span>tap any plate to expand</span>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-8">
+                  {screenshots.map((shot, idx) => (
+                    <figure key={shot.src} className="space-y-2 sm:space-y-3">
+                      <button
+                        type="button"
+                        onClick={() => setLightboxIndex(idx)}
+                        className="group relative w-full text-left overflow-hidden bg-[#12100E] cursor-zoom-in block"
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={shot.src}
+                          alt={`${project.title} — ${shot.caption}`}
+                          className="w-full h-auto block opacity-85 group-hover:opacity-100 group-hover:scale-[1.03] transition-all duration-700"
+                          loading="lazy"
+                        />
+                        <div className="hidden sm:block absolute inset-0 bg-gradient-to-t from-[#0B0A09]/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+                        <span className="hidden sm:inline absolute bottom-3 right-3 font-serif italic text-sm text-[#D97742] opacity-0 group-hover:opacity-100 transition-opacity">
+                          expand ↗
+                        </span>
+                      </button>
+                      <figcaption className="font-mono text-[10px] sm:text-[11px] uppercase tracking-wider text-[#F2ECE1]/45 leading-snug">
+                        {shot.caption}
+                      </figcaption>
+                    </figure>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-4 sm:space-y-5">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 font-mono text-[11px] sm:text-xs uppercase tracking-widest">
+                  <span className="text-[#F2ECE1]/45 leading-relaxed">
+                    fig. 0{activePlate + 1} / 0{screenshots.length} —{" "}
+                    <span className="text-[#F2ECE1]/80">
+                      {cleanCaption(screenshots[activePlate]?.caption ?? "")}
                     </span>
-                    <span className={subtleText}>CLICK ANY PLATE TO ZOOM</span>
-                  </div>
+                  </span>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-6">
-                    {screenshots.map((shot, idx) => (
-                      <figure key={shot.src} className="space-y-2.5">
+                  <div className="flex items-center gap-5">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setActivePlate(
+                          (prev) =>
+                            (prev - 1 + screenshots.length) % screenshots.length
+                        )
+                      }
+                      className="py-1 text-[#F2ECE1]/55 hover:text-[#D97742] transition-colors cursor-pointer"
+                    >
+                      ← prev
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setActivePlate((prev) => (prev + 1) % screenshots.length)
+                      }
+                      className="py-1 text-[#F2ECE1]/55 hover:text-[#D97742] transition-colors cursor-pointer"
+                    >
+                      next →
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setLightboxIndex(activePlate)}
+                      className="py-1 font-serif italic text-base lowercase tracking-normal text-[#F2ECE1]/80 hover:text-[#D97742] transition-colors cursor-pointer"
+                    >
+                      expand ↗
+                    </button>
+                  </div>
+                </div>
+
+                {/* Primary Active Plate Stage */}
+                <button
+                  type="button"
+                  onClick={() => setLightboxIndex(activePlate)}
+                  className="group relative w-full block overflow-hidden bg-[#12100E] cursor-zoom-in"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={screenshots[activePlate]?.src}
+                    alt={`${project.title} — ${screenshots[activePlate]?.caption}`}
+                    className="w-full h-auto block opacity-90 group-hover:opacity-100 group-hover:scale-[1.01] transition-all duration-700"
+                  />
+                  <div className="hidden sm:block absolute inset-0 bg-gradient-to-t from-[#0B0A09]/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+                  <span className="hidden sm:inline absolute bottom-4 right-4 font-serif italic text-base sm:text-lg text-[#D97742] opacity-0 group-hover:opacity-100 transition-opacity">
+                    click to expand ↗
+                  </span>
+                </button>
+
+                {/* Minimal Thumbnail Filmstrip */}
+                {screenshots.length > 1 && (
+                  <div className="grid grid-cols-3 sm:grid-cols-5 gap-2.5 sm:gap-3 pt-1 sm:pt-2">
+                    {screenshots.map((shot, idx) => {
+                      const isSelected = idx === activePlate;
+                      return (
                         <button
+                          key={shot.src}
                           type="button"
-                          onClick={() => setLightboxIndex(idx)}
-                          className={`group relative w-full text-left overflow-hidden border ${borderClass} cursor-zoom-in transition-transform duration-300 hover:-translate-y-1`}
+                          onClick={() => setActivePlate(idx)}
+                          className={`group text-left overflow-hidden cursor-pointer transition-all ${
+                            isSelected
+                              ? "opacity-100 ring-1 ring-[#D97742]"
+                              : "opacity-40 hover:opacity-85"
+                          }`}
                         >
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
                             src={shot.src}
-                            alt={`${project.title} — ${shot.caption}`}
-                            className="w-full h-auto block grayscale-[35%] group-hover:grayscale-0 transition-all duration-500"
+                            alt={shot.caption}
+                            className="w-full h-auto block"
                             loading="lazy"
                           />
-                          <span
-                            className={`absolute bottom-2 right-2 px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest border ${borderClass} opacity-0 group-hover:opacity-100 transition-opacity ${
-                              noir
-                                ? "bg-[#0c0c0b]/90 text-[#f4f1ea]"
-                                : "bg-[#f3efe6]/90 text-[#121211]"
-                            }`}
-                          >
-                            Zoom ↗
-                          </span>
+                          <div className="pt-1 sm:pt-1.5 font-mono text-[10px] text-[#F2ECE1]/50">
+                            0{idx + 1}
+                          </div>
                         </button>
-                        <figcaption
-                          className={`font-mono text-xs uppercase tracking-[0.14em] ${subtleText}`}
-                        >
-                          {shot.caption}
-                        </figcaption>
-                      </figure>
-                    ))}
+                      );
+                    })}
                   </div>
-                </div>
-              ) : (
-                /* Desktop Interactive Plate Switcher + Thumbnail Filmstrip */
-                <div className="space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-xs uppercase tracking-[0.16em]">
-                    <span className={subtleText}>
-                      FIG. 0{activePlate + 1} OF 0{screenshots.length} —{" "}
-                      {screenshots[activePlate]?.caption}
-                    </span>
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setActivePlate(
-                            (prev) =>
-                              (prev - 1 + screenshots.length) %
-                              screenshots.length
-                          )
-                        }
-                        className={`px-2.5 py-1 border ${borderClass} cursor-pointer transition-colors ${inkHover}`}
-                      >
-                        ← Prev
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setActivePlate(
-                            (prev) => (prev + 1) % screenshots.length
-                          )
-                        }
-                        className={`px-2.5 py-1 border ${borderClass} cursor-pointer transition-colors ${inkHover}`}
-                      >
-                        Next →
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setLightboxIndex(activePlate)}
-                        className={`px-2.5 py-1 border ${borderClass} cursor-pointer transition-colors ${inkHover}`}
-                      >
-                        Zoom ↗
-                      </button>
-                    </div>
-                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
 
-                  {/* Primary Active Plate Stage */}
-                  <button
-                    type="button"
-                    onClick={() => setLightboxIndex(activePlate)}
-                    className={`group relative w-full block overflow-hidden border ${borderClass} cursor-zoom-in`}
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={screenshots[activePlate]?.src}
-                      alt={`${project.title} — ${screenshots[activePlate]?.caption}`}
-                      className="w-full h-auto block grayscale-[25%] group-hover:grayscale-0 transition-all duration-500"
-                    />
-                    <span
-                      className={`absolute bottom-3 right-3 px-2.5 py-1 font-mono text-[10px] uppercase tracking-widest border ${borderClass} opacity-0 group-hover:opacity-100 transition-opacity ${
-                        noir
-                          ? "bg-[#0c0c0b]/90 text-[#f4f1ea]"
-                          : "bg-[#f3efe6]/90 text-[#121211]"
-                      }`}
-                    >
-                      Click to Expand Plate ↗
-                    </span>
-                  </button>
-
-                  {/* Thumbnail Filmstrip */}
-                  {screenshots.length > 1 && (
-                    <div className="grid grid-cols-3 sm:grid-cols-5 gap-3 pt-1">
-                      {screenshots.map((shot, idx) => {
-                        const isSelected = idx === activePlate;
-                        return (
-                          <button
-                            key={shot.src}
-                            type="button"
-                            onClick={() => setActivePlate(idx)}
-                            className={`group text-left border ${borderClass} overflow-hidden cursor-pointer transition-all ${
-                              isSelected
-                                ? "ring-2 ring-current opacity-100"
-                                : "opacity-55 hover:opacity-100"
-                            }`}
-                          >
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
-                              src={shot.src}
-                              alt={shot.caption}
-                              className="w-full h-auto block grayscale group-hover:grayscale-0 transition-all"
-                              loading="lazy"
-                            />
-                            <div
-                              className={`px-2 py-1 font-mono text-[10px] truncate border-t ${borderClass}`}
-                            >
-                              0{idx + 1}
-                            </div>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-          )}
-        </main>
-
-        {/* Simple Prev / Next Footer */}
-        <footer
-          className={`pt-6 border-t ${borderClass} flex items-center justify-between font-mono text-xs uppercase tracking-widest`}
+        {/* Bare Typographic Prev / Next Navigation */}
+        <nav
+          aria-label="Project pagination"
+          className="pt-10 sm:pt-12 border-t border-[#F2ECE1]/10 flex flex-col sm:flex-row sm:items-center justify-between gap-6"
         >
           <Link
             href={`/projects/${prevProject.slug}`}
-            className="hover:underline underline-offset-4 transition-transform hover:-translate-x-0.5"
+            className="group flex flex-col gap-1 py-1"
           >
-            ← {prevProject.title}
+            <span className="font-mono text-[10px] uppercase tracking-widest text-[#F2ECE1]/35">
+              ← previous system
+            </span>
+            <span className="font-serif italic text-2xl sm:text-3xl text-[#F2ECE1]/80 group-hover:text-[#D97742] transition-colors">
+              {prevProject.title}
+            </span>
           </Link>
+
           <Link
             href={`/projects/${nextProject.slug}`}
-            className="hover:underline underline-offset-4 text-right transition-transform hover:translate-x-0.5"
+            className="group flex flex-col gap-1 py-1 sm:items-end sm:text-right"
           >
-            {nextProject.title} →
+            <span className="font-mono text-[10px] uppercase tracking-widest text-[#F2ECE1]/35">
+              next system →
+            </span>
+            <span className="font-serif italic text-2xl sm:text-3xl text-[#F2ECE1]/80 group-hover:text-[#D97742] transition-colors">
+              {nextProject.title}
+            </span>
           </Link>
-        </footer>
-      </div>
+        </nav>
+      </main>
 
-      {/* ==================== FULL-SCREEN EDITORIAL LIGHTBOX ==================== */}
+      <Footer />
+
+      {/* =========================================================
+          FULL-SCREEN LIGHTBOX (WITH MOBILE TOUCH SWIPE)
+      ========================================================= */}
       {lightboxIndex !== null && screenshots[lightboxIndex] && (
         <div
           role="dialog"
           aria-modal="true"
           onClick={() => setLightboxIndex(null)}
-          className={`fixed inset-0 z-50 flex flex-col justify-between p-4 sm:p-8 backdrop-blur-md ${
-            noir ? "bg-[#0c0c0b]/95 text-[#f4f1ea]" : "bg-[#f3efe6]/95 text-[#121211]"
-          }`}
+          onTouchStart={(e) => {
+            touchStartX.current = e.touches[0]?.clientX ?? null;
+          }}
+          onTouchEnd={(e) => {
+            if (touchStartX.current === null) return;
+            const endX = e.changedTouches[0]?.clientX ?? touchStartX.current;
+            const delta = endX - touchStartX.current;
+            touchStartX.current = null;
+            if (Math.abs(delta) > 45) {
+              if (delta > 0) handlePrevLightbox();
+              else handleNextLightbox();
+            }
+          }}
+          className="fixed inset-0 z-[70] flex flex-col justify-between p-4 sm:p-8 bg-[#0B0A09]/95 text-[#F2ECE1] backdrop-blur-md"
         >
           {/* Lightbox Top Bar */}
           <div
             onClick={(e) => e.stopPropagation()}
-            className={`pb-4 border-b ${borderClass} flex items-center justify-between font-mono text-xs uppercase tracking-[0.16em]`}
+            className="pb-3 sm:pb-4 border-b border-[#F2ECE1]/10 flex items-center justify-between gap-3 font-mono text-[11px] sm:text-xs uppercase tracking-[0.14em] sm:tracking-[0.16em]"
           >
-            <span>
-              PLATE 0{lightboxIndex + 1} OF 0{screenshots.length} —{" "}
-              {screenshots[lightboxIndex].caption}
+            <span className="text-[#F2ECE1]/60 truncate">
+              plate 0{lightboxIndex + 1} / 0{screenshots.length} —{" "}
+              <span className="text-[#F2ECE1]">
+                {cleanCaption(screenshots[lightboxIndex].caption)}
+              </span>
             </span>
             <button
               type="button"
               onClick={() => setLightboxIndex(null)}
-              className={`px-3 py-1 border ${borderClass} cursor-pointer transition-colors ${inkHover}`}
+              className="shrink-0 py-1 font-serif italic text-base sm:text-lg lowercase tracking-normal text-[#F2ECE1]/80 hover:text-[#D97742] transition-colors cursor-pointer"
             >
-              ESC / CLOSE ✕
+              close ✕
             </button>
           </div>
 
           {/* Lightbox Image Stage */}
           <div
             onClick={(e) => e.stopPropagation()}
-            className="flex-1 flex items-center justify-center my-4 overflow-hidden"
+            className="flex-1 flex items-center justify-center my-3 sm:my-4 overflow-hidden"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={screenshots[lightboxIndex].src}
               alt={screenshots[lightboxIndex].caption}
-              className={`max-h-[78vh] max-w-full w-auto h-auto object-contain border ${borderClass}`}
+              className="max-h-[75vh] sm:max-h-[78vh] max-w-full w-auto h-auto object-contain"
             />
           </div>
 
           {/* Lightbox Bottom Navigation */}
           <div
             onClick={(e) => e.stopPropagation()}
-            className={`pt-4 border-t ${borderClass} flex items-center justify-between font-mono text-xs uppercase tracking-[0.16em]`}
+            className="pt-3 sm:pt-4 border-t border-[#F2ECE1]/10 flex items-center justify-between font-mono text-[11px] sm:text-xs uppercase tracking-[0.14em] sm:tracking-[0.16em]"
           >
             <button
               type="button"
               onClick={handlePrevLightbox}
-              className={`px-3.5 py-1.5 border ${borderClass} cursor-pointer transition-colors ${inkHover}`}
+              className="py-1.5 text-[#F2ECE1]/70 hover:text-[#D97742] transition-colors cursor-pointer"
             >
-              ← Previous Plate
+              ← prev plate
             </button>
-            <span className={`hidden sm:inline ${subtleText}`}>
-              USE ← / → ARROW KEYS TO NAVIGATE
+            <span className="hidden sm:inline text-[#F2ECE1]/30">
+              use ← / → arrow keys · esc to close
             </span>
             <button
               type="button"
               onClick={handleNextLightbox}
-              className={`px-3.5 py-1.5 border ${borderClass} cursor-pointer transition-colors ${inkHover}`}
+              className="py-1.5 text-[#F2ECE1]/70 hover:text-[#D97742] transition-colors cursor-pointer"
             >
-              Next Plate →
+              next plate →
             </button>
           </div>
         </div>
